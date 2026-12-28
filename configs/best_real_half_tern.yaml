@@ -1,0 +1,5 @@
+arm: real_half_tern
+head_init_mult: 1.2853269105930314
+lr: 0.00795328992045801
+val_acc: 82.36
+weight_decay: 0.0021406916113617656

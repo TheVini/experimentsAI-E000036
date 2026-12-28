@@ -1,0 +1,5 @@
+arm: quat_tern
+head_init_mult: 0.3558720921558715
+lr: 0.006639329560422195
+val_acc: 82.94
+weight_decay: 0.08652057690173823

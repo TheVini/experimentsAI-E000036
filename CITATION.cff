@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this experiment, please cite it as below."
+title: "E000036: Ternary quaternion layers on CIFAR-10: does the parameter saving of quaternion structure add to that of ternary weights without adding loss?"
+type: dataset
+authors:
+  - family-names: "Gomes de Barros"
+    given-names: "Vinicius"
+    orcid: "https://orcid.org/0009-0008-5124-9603"
+version: "1.0.0"
+date-released: "2026-12-28"
+license: CC-BY-4.0
+repository-code: "https://github.com/TheVini/experimentsAI-E000036"
+identifiers:
+  - type: url
+    value: "https://huggingface.co/spaces/Vigomba/experimentsAI"
+    description: "Hugging Face Space listing all published experiments"
+abstract: "Quaternion layers store a quarter of the weights of real layers and ternary weights need 1.58 bits each, so combining them could add two savings. On CIFAR-10 we compared a real half-width CNN and a quaternion CNN with matched latent parameters (about 93 000), each in full precision and with absmean-ternary weights, with 12 independent tuning trials of 3 seeds per arm and 10 final seeds. The ternary quaternion network was equivalent within 1 pp to the ternary real network (+0.17 pp [-0.16, +0.51]) but 1.98 pp below the full-precision real network (83.3 against 85.3%). Ternary weights cost 2.15 pp in the real network and 0.63 pp in the quaternion network, and quaternion layers cost 1.35 pp in full precision, so the earlier equivalence of quaternion and real layers did not replicate under stricter tuning. Scope is one small CNN, one dataset and 20 epochs."
+keywords:
+  - "quaternion"
+  - "ternary weights"
+  - "parameter efficiency"
+  - "CIFAR-10"
+  - "equivalence test"

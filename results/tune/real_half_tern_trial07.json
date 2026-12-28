@@ -1,0 +1,17 @@
+{
+ "arm": "real_half_tern",
+ "trial": 7,
+ "cfg": {
+  "lr": 0.004093020072962242,
+  "weight_decay": 0.00023743315197316596,
+  "head_init_mult": 2.376445481118446
+ },
+ "acc": 81.19999999999999,
+ "acc_by_seed": [
+  81.1,
+  81.3,
+  81.2
+ ],
+ "train_seconds": 68.80989726696862,
+ "diverged": false
+}

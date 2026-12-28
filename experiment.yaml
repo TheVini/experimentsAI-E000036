@@ -1,0 +1,160 @@
+id: E000036
+title: 'Ternary quaternion layers on CIFAR-10: does the parameter saving of quaternion structure add to that of ternary weights
+  without adding loss?'
+slug: ternary-quaternion-cifar10
+status: concluded
+derived_from: E000009
+techniques:
+- quaternion (Hamilton product) convolution and linear layers
+- absmean ternary weights (BitNet b1.58) with a straight-through estimator
+- parameter-matched real control (half width)
+- equivalence testing (TOST, Holm)
+- independent tuning draws per arm, same-length tuning
+references:
+- title: Trained Ternary Quantization (arXiv:1612.01064), found in the 2026-12-27 search
+  url: https://arxiv.org/abs/1612.01064
+  reason: ternary weights on ResNets for CIFAR-10 within or above full precision; real-valued layers only
+- title: Deep Quaternion Networks (arXiv:1712.04604), found in the 2026-12-27 search
+  url: https://arxiv.org/abs/1712.04604
+  reason: quaternion convolutions and initialisation on CIFAR-10 with fewer parameters; full precision
+- title: Neural Networks at a Fraction with Pruned Quaternions (arXiv:2308.06780), found in the 2026-12-27 search
+  url: https://arxiv.org/abs/2308.06780
+  reason: pruned quaternion against pruned real networks at about 3% of the parameters; pruning, not ternary weights
+- title: E000009 (this repository)
+  url: https://github.com/TheVini/experimentsAI-E000009
+  reason: 'parent: quaternion layers at matched parameters on the same CNN, equivalent to the real half-width network'
+fields:
+- image classification
+- low-bit neural networks
+- hypercomplex networks
+hypothesis:
+  h1: On CIFAR-10 with the CNN of E000009 (conv 64-64-128-128, 2-layer head of width 256; convs 2-4 and the head layers swapped;
+    AdamW, one-cycle, 20 epochs, flip-and-crop augmentation; 10 seeds per arm; each arm tuned with 12 independent trials of
+    3 tuning seeds at the final length), the test accuracy of the quaternion network with absmean-ternary quaternion components
+    (quat_tern, about 95 700 latent parameters) is equivalent within +-1.0 pp (TOST, Holm over 2; H1 = both shown) to (C1)
+    the real half-width network with absmean-ternary weights (real_half_tern, about 92 400 latent parameters) and (C2) the
+    full-precision real half-width network (real_half).
+  h0: At least one of C1 and C2 is not shown.
+  preregistered_on: '2026-12-27'
+  preregistered_commit: 865cda33
+authors:
+- family-names: Gomes de Barros
+  given-names: Vinicius
+  orcid: https://orcid.org/0009-0008-5124-9603
+version: 1.0.0
+license:
+  code: MIT
+  text: CC-BY-4.0
+keywords:
+- quaternion
+- ternary weights
+- parameter efficiency
+- CIFAR-10
+- equivalence test
+pros:
+- 'Pre-registered thresholds and full protocol: four arms each tuned with 12 independent trials of 3 tuning seeds at the final
+  length, 10 seeds per arm, TOST within 1.0 pp with Holm over two contrasts'
+- Separates the cost of ternary weights (2.15 pp for the real half-width network, 0.63 pp for the quaternion network) from
+  the cost of quaternion structure (1.35 pp in full precision, 0.17 pp in ternary), instead of reporting a single sum
+- Corrects the earlier matched-parameter equivalence of quaternion and real layers (E000009) with a stricter tuning protocol,
+  with large effects (d of about 5) and tight intervals
+cons:
+- The pre-registered second equivalence (against the full-precision real half-width network) fails by about 1 pp, so the headline
+  claim of additive savings is not supported; the first equivalence compares two ternary arms only
+- One small CNN, one dataset, 20 epochs, one quantizer (absmean, one scale per layer) with a full-precision first layer, classifier
+  and batch norm; the selected learning rate of the real half-width arm is at the upper end of the common range, so its full-precision
+  reference may be slightly under-tuned or over-favoured by the range
+- Parameter matching is on latent parameters (95 690 against 92 394); the arms differ in width, activations and compute, and
+  the quaternion arms take about twice as long per run; the tuned learning rates and weight decays differ between arms, so
+  differences mix the layer type with its configuration
+potential_benefits: 'A measured price list for combining low-bit and hypercomplex layers on a small CNN: ternary weights cost
+  about 2 pp in a real network and 0.6 pp in a quaternion one, and quaternion layers at matched parameters cost 1.4 pp in
+  full precision but nothing in ternary, so the combined network is 2 pp below the full-precision real network with about
+  1.58 bits per weight'
+conclusion: 'H1 is not supported, against my expectation of about 30% only in its second half: on CIFAR-10 (20 epochs, 10
+  seeds, each arm tuned with 12 independent trials of 3 tuning seeds at the final length) the ternary quaternion network is
+  equivalent within +-1.0 pp to the ternary real half-width network with the same latent parameters (C1: +0.17 pp [-0.16,
+  +0.51], Holm p = 7e-5; 83.32 +- 0.39 against 83.14 +- 0.32), but it is 1.98 pp [-2.29, -1.67] below the full-precision real
+  half-width network (C2 not shown, Holm p = 1; 85.30 +- 0.25), so the two savings do not add without a loss of about 2 pp.
+  Exploratory: ternary weights cost 2.15 pp [1.88, 2.43] in the real half-width network and only 0.63 pp [0.31, 0.94] in the
+  quaternion network, and in full precision the quaternion network is 1.35 pp [1.11, 1.60] below the real half-width network
+  at matched parameters (83.94 against 85.30), so the equivalence found at matched parameters in E000009 (+0.07 pp, 15-epoch
+  single-seed tuning, 30-epoch finals) is not replicated under this protocol. Limits: one small CNN, one dataset, 20 epochs,
+  one absmean quantizer with one scale per layer, full-precision first and last layer; the selected learning rate of the real
+  half-width network (0.0100) is at the top of the search range; parameter matching is on latent parameters and the quaternion
+  networks take twice as long per run in eager PyTorch.'
+abstract: Quaternion layers store a quarter of the weights of real layers and ternary weights need 1.58 bits each, so combining
+  them could add two savings. On CIFAR-10 we compared a real half-width CNN and a quaternion CNN with matched latent parameters
+  (about 93 000), each in full precision and with absmean-ternary weights, with 12 independent tuning trials of 3 seeds per
+  arm and 10 final seeds. The ternary quaternion network was equivalent within 1 pp to the ternary real network (+0.17 pp
+  [-0.16, +0.51]) but 1.98 pp below the full-precision real network (83.3 against 85.3%). Ternary weights cost 2.15 pp in
+  the real network and 0.63 pp in the quaternion network, and quaternion layers cost 1.35 pp in full precision, so the earlier
+  equivalence of quaternion and real layers did not replicate under stricter tuning. Scope is one small CNN, one dataset and
+  20 epochs.
+concluded_on: '2026-12-28'
+findings:
+- id: F-217
+  kind: positive
+  statement: 'On CIFAR-10 (20 epochs, 10 seeds, each arm tuned with 12 independent trials of 3 tuning seeds), the ternary
+    quaternion network is equivalent within +-1.0 pp to the ternary real half-width network with matched latent parameters:
+    +0.17 pp [-0.16, +0.51] (TOST Holm p = 7e-5), 83.32 +- 0.39 against 83.14 +- 0.32; but it is 1.98 pp [-2.29, -1.67] below
+    the full-precision real half-width network (85.30 +- 0.25), so H1 is not supported.'
+- id: F-218
+  kind: negative
+  statement: 'With the same protocol, ternary weights cost 2.15 pp [1.88, 2.43] in the real half-width network and 0.63 pp
+    [0.31, 0.94] in the quaternion network, and the quaternion network is 1.35 pp [1.11, 1.60] below the real half-width network
+    in full precision (83.94 against 85.30): the equivalence of quaternion and real layers at matched parameters found in
+    E000009 (+0.07 pp) is not replicated (exploratory, uncorrected).'
+ers:
+  conclusion:
+    date: '2026-12-28'
+    N: 2.5
+    E: 2.5
+    R: 3.0
+    trl: 3
+    A: 1.0
+    C: 2.0
+    justification:
+      N: 'The two 2026-12-27 searches (snippet-level) found ternary weights on real-valued networks (arXiv:1612.01064), quaternion
+        networks with fewer parameters (arXiv:1712.04604) and pruned quaternion networks (arXiv:2308.06780), but no network
+        whose quaternion components are ternary; two known techniques combined in a way the searches did not find: 2.5.'
+      E: 'H1 is not confirmed (C1 shown, C2 not shown): ten seeds per arm and full tuning give tight intervals (about +-0.3
+        pp) with large effects (d of 2 to 7) for the exploratory contrasts, and C1 is a confirmed equivalence, but the headline
+        contrast fails and the earlier E000009 equivalence is not replicated, on one small CNN and one dataset, so 2.5.'
+      R: Pinned uv.lock, committed code, plan pushed before the first tuning run (commit 865cda33); one-command script; CIFAR-10
+        downloads from the standard source; 01:43:40 of summed run time; no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small CNN; no application.'
+      A: 'Practical gain is none: the ternary quaternion network is 2 pp below the full-precision real network of equal latent
+        parameters and its only advantage is a storage saving (about 1.58 bits per quaternion weight) on a small CNN, with
+        runs twice as slow in eager PyTorch: 1.0.'
+      C: 'Hypercomplex networks and low-bit quantization are each active topics, but their combination is niche and the evidence
+        here is a small-network side question: 2.0.'
+    search_queries:
+    - ternary quaternion neural network weights {-1,0,1} quaternion convolution quantization CIFAR-10
+    - quaternion neural networks parameter reduction 4x versus real-valued networks equal parameter budget comparison
+  last_commit:
+    date: '2026-12-28'
+    N: 2.5
+    E: 2.5
+    R: 3.0
+    trl: 3
+    A: 1.0
+    C: 2.0
+    justification:
+      N: 'The two 2026-12-27 searches (snippet-level) found ternary weights on real-valued networks (arXiv:1612.01064), quaternion
+        networks with fewer parameters (arXiv:1712.04604) and pruned quaternion networks (arXiv:2308.06780), but no network
+        whose quaternion components are ternary; two known techniques combined in a way the searches did not find: 2.5.'
+      E: 'H1 is not confirmed (C1 shown, C2 not shown): ten seeds per arm and full tuning give tight intervals (about +-0.3
+        pp) with large effects (d of 2 to 7) for the exploratory contrasts, and C1 is a confirmed equivalence, but the headline
+        contrast fails and the earlier E000009 equivalence is not replicated, on one small CNN and one dataset, so 2.5.'
+      R: Pinned uv.lock, committed code, plan pushed before the first tuning run (commit 865cda33); one-command script; CIFAR-10
+        downloads from the standard source; 01:43:40 of summed run time; no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small CNN; no application.'
+      A: 'Practical gain is none: the ternary quaternion network is 2 pp below the full-precision real network of equal latent
+        parameters and its only advantage is a storage saving (about 1.58 bits per quaternion weight) on a small CNN, with
+        runs twice as slow in eager PyTorch: 1.0.'
+      C: 'Hypercomplex networks and low-bit quantization are each active topics, but their combination is niche and the evidence
+        here is a small-network side question: 2.0.'
+    search_queries:
+    - ternary quaternion neural network weights {-1,0,1} quaternion convolution quantization CIFAR-10
+    - quaternion neural networks parameter reduction 4x versus real-valued networks equal parameter budget comparison

@@ -1,0 +1,13 @@
+{
+ "arm": "quat_tern",
+ "seed": 0,
+ "cfg": {
+  "lr": 0.006639329560422195,
+  "weight_decay": 0.08652057690173823,
+  "head_init_mult": 0.3558720921558715
+ },
+ "acc": 82.53,
+ "train_seconds": 48.9466022120323,
+ "diverged": false,
+ "final_loss": 0.4611368179321289
+}

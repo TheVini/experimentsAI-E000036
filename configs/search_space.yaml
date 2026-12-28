@@ -1,0 +1,16 @@
+# E000036. Full protocol: 12 INDEPENDENT random-search trials per arm (own random stream per arm), each trial run with 3 tuning seeds on the
+# fixed 45k/5k split and scored by the mean validation accuracy; tuning has the SAME length as the final runs (20 epochs).
+sampler_seed: 20261236
+n_trials: 12
+tune_seeds: [1000, 1001, 1002]
+epochs: 20
+batch_size: 256
+lr:            {dist: loguniform, low: 3.0e-4, high: 1.0e-2}
+weight_decay:  {dist: loguniform, low: 1.0e-5, high: 1.0e-1}
+head_init_mult: {dist: loguniform, low: 0.1, high: 3.0}
+final_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+arms:
+  real_half:      "real network at half width (32-32-64-64, head 128), full precision (parameter-matched control)"
+  quat:           "quaternion layers in convs 2-4 and the head, full precision, widths 64-64-128-128, head 256"
+  real_half_tern: "real half-width network, absmean-ternary weights in convs 2-4 and the head"
+  quat_tern:      "quaternion network, absmean-ternary quaternion components (one scale per layer) in convs 2-4 and the head"
